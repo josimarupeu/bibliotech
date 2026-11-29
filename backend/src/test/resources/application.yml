@@ -1,0 +1,14 @@
+# Configuración de pruebas: H2 en memoria aislada (no depende de ningún perfil)
+spring:
+  datasource:
+    url: jdbc:h2:mem:bibliotech_test;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: create-drop
+app:
+  cors:
+    allowed-origins: http://localhost:4200
