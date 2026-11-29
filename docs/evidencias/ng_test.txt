@@ -1,0 +1,44 @@
+﻿# 2026-11-29 18:31  |  cd frontend; npx ng test --watch=false --code-coverage --browsers=ChromeHeadlessCI
+> Building...
+√ Building...
+Initial chunk files              | Names                         |  Raw size
+chunk-5KOKCFPJ.js                | -                             |   2.29 MB | 
+polyfills.js                     | polyfills                     |   1.04 MB | 
+spec-app.spec.js                 | spec-app.spec                 | 262.02 kB | 
+chunk-7BN2HJAZ.js                | -                             | 242.86 kB | 
+chunk-WETC5NYH.js                | -                             | 194.59 kB | 
+chunk-SPGA7YSZ.js                | -                             |  97.53 kB | 
+jasmine-cleanup-1.js             | jasmine-cleanup-1             |  67.20 kB | 
+spec-prestamos.component.spec.js | spec-prestamos.component.spec |  57.26 kB | 
+chunk-LFCWUFKU.js                | -                             |  43.42 kB | 
+spec-libros.component.spec.js    | spec-libros.component.spec    |  42.78 kB | 
+test_main.js                     | test_main                     |  21.87 kB | 
+chunk-BJW33YCZ.js                | -                             |  17.49 kB | 
+styles.css                       | styles                        |   6.66 kB | 
+chunk-4G6CHWF5.js                | -                             |   6.50 kB | 
+chunk-DTFDZBCH.js                | -                             |   6.19 kB | 
+chunk-CT2Y34OJ.js                | -                             |   5.37 kB | 
+chunk-3FMBEB3S.js                | -                             |   2.13 kB | 
+spec-libro.service.spec.js       | spec-libro.service.spec       |   1.98 kB | 
+spec-prestamo.service.spec.js    | spec-prestamo.service.spec    |   1.63 kB | 
+spec-estudiante.service.spec.js  | spec-estudiante.service.spec  |   1.53 kB | 
+jasmine-cleanup-0.js             | jasmine-cleanup-0             | 519 bytes | 
+
+                                 | Initial total                 |   4.41 MB
+
+Application bundle generation complete. [2.128 seconds] - 2026-11-29T23:32:20.913Z
+
+29 11 2026 18:32:21.373:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+29 11 2026 18:32:21.374:INFO [launcher]: Launching browsers ChromeHeadlessCI with concurrency unlimited
+29 11 2026 18:32:21.395:INFO [launcher]: Starting browser ChromeHeadless
+29 11 2026 18:32:21.937:INFO [Chrome Headless 158.0.0.0 (Windows 10)]: Connected on socket 8mC9g8UIkun93_2UAAAA with id 25951489
+Chrome Headless 158.0.0.0 (Windows 10): Executed 35 of 35 SUCCESS (0.31 secs / 0.285 secs)
+TOTAL: 35 SUCCESS
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 123/123 )
+Branches     : 92.85% ( 13/14 )
+Functions    : 94% ( 47/50 )
+Lines        : 100% ( 104/104 )
+================================================================================
+

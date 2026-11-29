@@ -1,0 +1,152 @@
+﻿# 2026-11-29 18:32  |  npx newman run postman/coleccion.json -e postman/entorno.json
+node.exe : (node:18820) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:18820) [D...ts.F_OK instead:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+BiblioTech API
+
+□ Libros
+└ 01 Listar libros
+  GET http://localhost:8080/api/libros [200 OK, 1.32kB, 33ms]
+  √  Código de estado 200
+  √  Devuelve un arreglo
+  √  Responde en menos de 2 s
+
+└ 02 Registrar libro válido
+  POST http://localhost:8080/api/libros [201 Created, 391B, 10ms]
+  √  Código de estado 201
+  √  Devuelve el libro con id, ISBN y estado DISPONIBLE
+
+└ 03 Buscar libro por id
+  GET http://localhost:8080/api/libros/9 [200 OK, 386B, 7ms]
+  √  Código de estado 200
+  √  Es el libro recién creado
+
+└ 04 Buscar libro inexistente (404)
+  GET http://localhost:8080/api/libros/999999999 [404 Not Found, 309B, 6ms]
+  √  Código de estado 404
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 05 Registrar ISBN duplicado (409)
+  POST http://localhost:8080/api/libros [409 Conflict, 319B, 8ms]
+  √  Código de estado 409
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 06 Registrar ISBN vacío (400)
+  POST http://localhost:8080/api/libros [400 Bad Request, 269B, 6ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 07 Registrar título vacío (400)
+  POST http://localhost:8080/api/libros [400 Bad Request, 272B, 5ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 08 Registrar ejemplares negativos (400)
+  POST http://localhost:8080/api/libros [400 Bad Request, 305B, 5ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 09 Registrar con JSON mal formado (400)
+  POST http://localhost:8080/api/libros [400 Bad Request, 294B, 6ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+□ Estudiantes
+└ 10 Registrar estudiante válido
+  POST http://localhost:8080/api/estudiantes [201 Created, 326B, 11ms]
+  √  Código de estado 201
+  √  Nace ACTIVO con el DNI enviado
+
+└ 11 Registrar DNI duplicado (409)
+  POST http://localhost:8080/api/estudiantes [409 Conflict, 316B, 7ms]
+  √  Código de estado 409
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 12 Registrar DNI de 7 dígitos (400)
+  POST http://localhost:8080/api/estudiantes [400 Bad Request, 287B, 4ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 13 Registrar sin nombre (400)
+  POST http://localhost:8080/api/estudiantes [400 Bad Request, 271B, 6ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 14 Listar estudiantes
+  GET http://localhost:8080/api/estudiantes [200 OK, 750B, 9ms]
+  √  Código de estado 200
+  √  Incluye al estudiante creado
+
+□ Préstamos
+└ 15 Registrar préstamo (RN-03)
+  POST http://localhost:8080/api/prestamos [201 Created, 540B, 17ms]
+  √  Código de estado 201
+  √  Préstamo ACTIVO y el libro baja a 0 ejemplares
+
+└ 16 Registrar préstamo sin ejemplares (400)
+  POST http://localhost:8080/api/prestamos [400 Bad Request, 287B, 6ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 17 Registrar préstamo de libro inexistente (404)
+  POST http://localhost:8080/api/prestamos [404 Not Found, 292B, 7ms]
+  √  Código de estado 404
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 17b Listar préstamos
+  GET http://localhost:8080/api/prestamos [200 OK, 1.09kB, 10ms]
+  √  Código de estado 200
+  √  Incluye el préstamo creado como ACTIVO
+
+└ 18 Devolver libro (RN-04)
+  PUT http://localhost:8080/api/prestamos/3/devolucion [200 OK, 534B, 9ms]
+  √  Código de estado 200
+  √  Préstamo DEVUELTO y el libro recupera su ejemplar
+
+└ 19 Devolver dos veces (400)
+  PUT http://localhost:8080/api/prestamos/3/devolucion [400 Bad Request, 275B, 6ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 20 Devolver préstamo inexistente (404)
+  PUT http://localhost:8080/api/prestamos/999999999/devolucion [404 Not Found, 296B, 8ms]
+  √  Código de estado 404
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 21 Regresión H1: préstamo con cuerpo vacío (400, antes 500)
+  POST http://localhost:8080/api/prestamos [400 Bad Request, 282B, 9ms]
+  √  Código de estado 400
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+└ 22 Regresión H2: ISBN con espacios es duplicado (409)
+  POST http://localhost:8080/api/libros [409 Conflict, 319B, 8ms]
+  √  Código de estado 409
+  √  El cuerpo trae {mensaje} con el texto esperado
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              23 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              23 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │               3 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              47 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 2.1s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 4.03kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 8ms [min: 4ms, max: 33ms, s.d.: 5ms] │
+└─────────────────────────────────────────────────────────────┘
+
