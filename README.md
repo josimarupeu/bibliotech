@@ -78,8 +78,9 @@ por las vulnerabilidades de sus dependencias; ver [docs/seguridad-dependencias.m
 - `frontend/Dockerfile`: Node → Nginx; sirve Angular y reenvía `/api` a `BACKEND_URL`.
 - `docker-compose.yml`: `db` (postgres:16 con volumen y healthcheck) → `backend` (perfil prod) → `frontend`.
   Variables en `.env` (copiar de `.env.example`).
-- `.github/workflows/ci.yml`: backend, frontend, SonarCloud, construcción de imágenes + prueba de humo con
-  Compose, y escaneo de dependencias (Trivy + npm audit).
+- `.github/workflows/ci.yml`: backend, frontend, E2E y API (Cypress + Newman con los servidores levantados en el
+  runner), SonarCloud, construcción de imágenes + prueba de humo con Compose, y escaneo de dependencias
+  (Trivy con `.trivyignore` + npm audit).
 - `.github/workflows/cd.yml`: con etiqueta `vX.Y.Z` o merge a `main` publica en GHCR y llama a los deploy hooks de Render.
 - Guía paso a paso (GitHub, SonarCloud, Render, Docker local, JMeter): [docs/despliegue.md](docs/despliegue.md).
 

@@ -1,7 +1,9 @@
 package pe.edu.upeu.bibliotech.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "libros")
@@ -22,6 +24,16 @@ public class Libro {
 
     @Column(name = "ejemplares_disponibles", nullable = false)
     private Integer ejemplaresDisponibles;
+
+    /**
+     * Hallazgo H3: bloqueo optimista. Hibernate agrega "where version = ?" al UPDATE; si otra transacción
+     * cambió el libro antes, el UPDATE no afecta filas y se lanza ObjectOptimisticLockingFailureException (409).
+     * Tipo primitivo + default 0: la columna se puede agregar a una tabla existente en PostgreSQL.
+     */
+    @Version
+    @ColumnDefault("0")
+    @JsonIgnore
+    private long version;
 
     public Libro() {
     }

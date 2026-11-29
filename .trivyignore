@@ -1,0 +1,6 @@
+# Riesgos ACEPTADOS (justificación en docs/seguridad-dependencias.md). Revisar al migrar a Spring Boot 4.
+# spring-webmvc 6.2.19 · el arreglo solo existe en Spring Framework 7.0.9.
+# Afecta Server-Sent Events con fragmentos de vista; BiblioTech no usa SSE (solo @RestController con JSON).
+CVE-2026-47890
+# Afecta XsltView; BiblioTech no renderiza vistas XSLT.
+CVE-2026-47884
