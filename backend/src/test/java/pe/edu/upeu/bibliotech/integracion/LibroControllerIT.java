@@ -138,6 +138,19 @@ class LibroControllerIT {
     }
 
     @Test
+    @DisplayName("Conflicto de concurrencia (bloqueo optimista) → 409 con mensaje")
+    void conflictoConcurrencia_409() throws Exception {
+        // Arrange
+        when(libroService.listar()).thenThrow(
+                new org.springframework.orm.ObjectOptimisticLockingFailureException(Libro.class, 1L));
+        // Act / Assert
+        mockMvc.perform(get("/api/libros"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value(
+                        "El libro fue modificado por otra operación al mismo tiempo; intente de nuevo"));
+    }
+
+    @Test
     @DisplayName("Error inesperado → 500 con mensaje genérico")
     void errorInesperado_500() throws Exception {
         // Arrange

@@ -19,7 +19,7 @@ OWASP Dependency-Check: `.\mvnw.cmd org.owasp:dependency-check-maven:check -Dnvd
 | `jackson-databind` / `jackson-core` 2.21.4 | 9 + 2 (p. ej. CVE-2026-91777, CVE-2026-89407) | Alta | `<jackson-bom.version>2.21.9</jackson-bom.version>` | Sin avisos |
 | `postgresql` 42.7.11 | CVE-2026-54291 | Alta | `<postgresql.version>42.7.15</postgresql.version>` | Sin avisos |
 | `log4j-api` 2.24.3 | CVE-2026-49844 | Moderada | `<log4j2.version>2.25.5</log4j2.version>` | Sin avisos |
-| `spring-webmvc` 6.2.19 | CVE-2026-47890 (SSE con fragmentos), CVE-2026-47884 (`XsltView`) | Crítica | **Riesgo aceptado temporalmente**: la corrección solo existe en Spring Framework 7.0.9 (Spring Boot 4). BiblioTech no usa Server-Sent Events ni `XsltView`, así que las funciones afectadas no son alcanzables. Plan: migrar a Spring Boot 4 en una rama propia. | Pendiente |
+| `spring-webmvc` 6.2.19 | CVE-2026-47890 (SSE con fragmentos), CVE-2026-47884 (`XsltView`) | Crítica | **Riesgo aceptado temporalmente**: la corrección solo existe en Spring Framework 7.0.9 (Spring Boot 4). BiblioTech no usa Server-Sent Events ni `XsltView`, así que las funciones afectadas no son alcanzables. Plan: migrar a Spring Boot 4 en una rama propia. Registrado en `.trivyignore` para que el CI no lo repita como pendiente. | Aceptado |
 
 Tras los cambios se volvió a ejecutar: OSV → `Dependencias analizadas: 74; con vulnerabilidades: 1` y
 `mvnw clean verify` → 44 + 21 pruebas en verde, `All coverage checks have been met`.
