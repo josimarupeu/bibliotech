@@ -1,0 +1,13 @@
+# Perfil dev: H2 en memoria, SQL visible y consola H2 en /h2-console
+spring:
+  datasource:
+    url: jdbc:h2:mem:bibliotech;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      enabled: true

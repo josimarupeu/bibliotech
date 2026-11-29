@@ -1,0 +1,10 @@
+# Perfil postgres: PostgreSQL local (valores por defecto sobreescribibles por variables de entorno)
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/bibliotech}
+    username: ${SPRING_DATASOURCE_USERNAME:bibliotech}
+    password: ${SPRING_DATASOURCE_PASSWORD:bibliotech}
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
