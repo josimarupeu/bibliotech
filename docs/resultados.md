@@ -153,4 +153,38 @@ average response time: 9ms [min: 6ms, max: 27ms, s.d.: 4ms]
 
 Segunda ejecución seguida: 20 requests / 41 aserciones / 0 fallos (los ISBN y DNI se generan en cada corrida).
 
+## Fase 5 · Hallazgos y camino básico (2026-11-29)
+
+### Hallazgos (detalle en docs/hallazgos.md)
+
+Antes de corregir — `mvnw verify -Dit.test=HallazgosIT ...`: `Tests run: 5, Failures: 5` (H1: 500 en vez de 400; H2: 201 en vez de 409).
+
+Después de corregir — `.\mvnw.cmd clean verify` (22,6 s):
+
+```
+Tests run: 44, Failures: 0, Errors: 0, Skipped: 0     (unitarias + camino básico + Mockito; +2 casos de nulos)
+Tests run: 5,  Failures: 0 -- integracion.HallazgosIT
+Tests run: 9,  Failures: 0 -- integracion.LibroControllerIT
+Tests run: 7,  Failures: 0 -- integracion.PrestamoFlujoIT
+Tests run: 21, Failures: 0, Errors: 0, Skipped: 0     (integración)
+All coverage checks have been met.   BUILD SUCCESS
+```
+
+Cobertura JaCoCo final: **líneas 165/174 = 94,8 %**, **ramas 49/50 = 98,0 %**.
+
+Repetición de E2E y API con el backend corregido:
+- `newman run ...`: requests **22** / failed 0 · assertions **45** / failed 0 (incluye regresiones 21 y 22)
+- `npx cypress run`: **5 passing**, All specs passed (00:06)
+
+### Verificación de V(G)
+
+Conteo automático de nodos/aristas desde los `.mmd`:
+
+```
+grafo_registrarPrestamo: N=15 A=18 P=4 -> A-N+2=5  P+1=5
+grafo_devolverLibro:     N=9  A=10 P=2 -> A-N+2=3  P+1=3
+```
+
+`CaminoBasicoPrestamoTest` tiene 5 + 3 = 8 métodos (`c1_libroNoExiste` … `c3_devolucionExitosa`), todos en verde.
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.

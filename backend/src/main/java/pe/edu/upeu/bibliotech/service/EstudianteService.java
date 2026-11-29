@@ -31,19 +31,22 @@ public class EstudianteService {
     /** RN-02: DNI obligatorio, único y de 8 dígitos; nombre obligatorio; nace ACTIVO. */
     @Transactional
     public Estudiante registrar(EstudianteRequest datos) {
-        if (datos.dni() == null || datos.dni().isBlank()) {
+        // Hallazgo H2c: se normalizan los espacios antes de validar
+        String dni = datos.dni() == null ? null : datos.dni().strip();
+        String nombre = datos.nombre() == null ? null : datos.nombre().strip();
+        if (dni == null || dni.isEmpty()) {
             throw new ReglaNegocioException("El DNI es obligatorio");
         }
-        if (!DNI_VALIDO.matcher(datos.dni()).matches()) {
+        if (!DNI_VALIDO.matcher(dni).matches()) {
             throw new ReglaNegocioException("El DNI debe tener exactamente 8 dígitos");
         }
-        if (datos.nombre() == null || datos.nombre().isBlank()) {
+        if (nombre == null || nombre.isEmpty()) {
             throw new ReglaNegocioException("El nombre es obligatorio");
         }
-        if (estudianteRepository.existsByDni(datos.dni())) {
-            throw new RecursoDuplicadoException("Ya existe un estudiante con el DNI " + datos.dni());
+        if (estudianteRepository.existsByDni(dni)) {
+            throw new RecursoDuplicadoException("Ya existe un estudiante con el DNI " + dni);
         }
-        Estudiante estudiante = new Estudiante(datos.dni(), datos.nombre());
+        Estudiante estudiante = new Estudiante(dni, nombre);
         estudiante.setEstado(EstadoEstudiante.ACTIVO);
         return estudianteRepository.save(estudiante);
     }

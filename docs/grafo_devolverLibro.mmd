@@ -1,0 +1,12 @@
+%% Grafo de flujo de PrestamoService.devolverLibro()  N=9  A=10  P=2  V(G)=3
+flowchart TD
+    N1(("1<br/>buscar préstamo")) --> N2{"2<br/>D1 ¿préstamo vacío?"}
+    N2 -- "sí" --> N3(("3<br/>404 no existe"))
+    N2 -- "no" --> N4(("4<br/>préstamo = get()"))
+    N4 --> N5{"5<br/>D2 ¿estado != ACTIVO?"}
+    N5 -- "sí" --> N6(("6<br/>400 ya devuelto"))
+    N5 -- "no" --> N7(("7<br/>ejemplares + 1"))
+    N7 --> N8(("8<br/>estado DEVUELTO"))
+    N3 --> N9(("9<br/>fin"))
+    N6 --> N9
+    N8 --> N9

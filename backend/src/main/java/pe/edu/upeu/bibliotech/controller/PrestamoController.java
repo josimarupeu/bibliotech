@@ -1,5 +1,6 @@
 package pe.edu.upeu.bibliotech.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.upeu.bibliotech.dto.PrestamoRequest;
@@ -18,7 +19,7 @@ public class PrestamoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Prestamo registrar(@RequestBody PrestamoRequest datos) {
+    public Prestamo registrar(@Valid @RequestBody PrestamoRequest datos) {
         return prestamoService.registrarPrestamo(datos.estudianteId(), datos.libroId());
     }
 
