@@ -228,4 +228,16 @@ nuevo endpoint `GET /api/prestamos` y datos de ejemplo solo en el perfil `dev` (
 herramientas, y el escaneo Trivy usa `.trivyignore` para los 2 riesgos aceptados de `spring-webmvc`.
 Estos cambios del CI **no se han ejecutado en GitHub** (aún no hay push).
 
+## Rendimiento con JMeter 5.6.3 (rama feature/rendimiento, 2026-11-29)
+
+JMeter descargado de dlcdn.apache.org (apache-jmeter-5.6.3.zip, 86,4 MB, SHA-512 verificado). Detalle en
+[performance/README.md](../performance/README.md).
+
+| Escenario | Comando | Resultado |
+|---|---|---|
+| Realista (libro propio por usuario) | `jmeter -n -t performance/bibliotech.jmx -l ... -e -o performance/reporte-realista` | 7441 peticiones, **0 % error**, prom. 34,2 ms, p95 153 ms, 1059 req/s; usuarios activos máx. 20 y 93 |
+| Peor caso (mismo libro) | `... -JlibroCompartido=true` | 51,32 % de error: 409 por bloqueo optimista (ningún 500); GET 0 % error |
+
+Primer intento descartado (rampa de 10 s/20 s): no hubo concurrencia real ("Active: 1"); ver R-03.
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.

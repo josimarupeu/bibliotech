@@ -161,15 +161,20 @@ Comprobaciones para el informe: `docker images | Select-String bibliotech` (tama
 
 ---
 
-## 5. JMeter (no instalado en la máquina de desarrollo)
+## 5. JMeter
+
+No hay paquete de winget. Se usa el zip oficial (instalado en esta máquina en
+`C:\Users\ASUS\herramientas\apache-jmeter-5.6.3`):
 
 ```powershell
-winget install --id Apache.JMeter        # o descargar el zip de https://jmeter.apache.org y descomprimir
-# con el backend levantado (mvnw spring-boot:run):
+# 1) descargar https://dlcdn.apache.org/jmeter/binaries/apache-jmeter-5.6.3.zip y verificar su .sha512
+# 2) descomprimir y, con el backend levantado (mvnw spring-boot:run):
 cd D:\bibliotech
-jmeter -n -t performance/bibliotech.jmx -l performance/resultados/resultados.jtl -e -o performance/reporte
+C:\Users\ASUS\herramientas\apache-jmeter-5.6.3\bin\jmeter.bat -n -t performance/bibliotech.jmx -l performance/resultados/resultados.jtl -e -o performance/reporte
 start performance\reporte\index.html
 ```
+
+Resultados ya medidos: [performance/README.md](../performance/README.md).
 
 En el reporte HTML: *Statistics* da por petición **Average**, **95th pct**, **Throughput** y **Error %**.
 Contra Render: `-Jprotocol=https -Jhost=bibliotech-backend.onrender.com -Jport=443`.

@@ -1,0 +1,11 @@
+﻿WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+Creating summariser <summary>
+Created the tree successfully using performance\bibliotech.jmx
+Starting standalone test @ 2026 Nov 29 18:54:41 PET (1795996481137)
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =   7441 in 00:00:07 = 1044.6/s Avg:    34 Min:     1 Max:   738 Err:     0 (0.00%)
+Tidying up ...    @ 2026 Nov 29 18:54:48 PET (1795996488528)
+... end of run
