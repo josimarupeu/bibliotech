@@ -170,6 +170,10 @@ class PrestamoFlujoIT {
         String r = mockMvc.perform(post("/api/prestamos").contentType(MediaType.APPLICATION_JSON)
                 .content(cuerpoPrestamo(estudianteId, libroId))).andReturn().getResponse().getContentAsString();
         long prestamoId = objectMapper.readTree(r).get("id").asLong();
+        mockMvc.perform(get("/api/prestamos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(prestamoId))
+                .andExpect(jsonPath("$[0].estado").value("ACTIVO"));
         mockMvc.perform(put("/api/prestamos/" + prestamoId + "/devolucion")).andExpect(status().isOk());
         mockMvc.perform(put("/api/prestamos/" + prestamoId + "/devolucion"))
                 .andExpect(status().isBadRequest())

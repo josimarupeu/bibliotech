@@ -13,7 +13,10 @@ import pe.edu.upeu.bibliotech.repository.EstudianteRepository;
 import pe.edu.upeu.bibliotech.repository.LibroRepository;
 import pe.edu.upeu.bibliotech.repository.PrestamoRepository;
 
+import org.springframework.data.domain.Sort;
+
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -35,6 +38,12 @@ public class PrestamoService {
         this.prestamoRepository = prestamoRepository;
         this.libroRepository = libroRepository;
         this.estudianteRepository = estudianteRepository;
+    }
+
+    /** Lista todos los préstamos, del más reciente al más antiguo. */
+    @Transactional(readOnly = true)
+    public List<Prestamo> listar() {
+        return prestamoRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
     }
 
     /** RN-03 Registrar préstamo. V(G) = 4 decisiones + 1 = 5. */

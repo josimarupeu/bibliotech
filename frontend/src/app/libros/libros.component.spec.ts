@@ -50,6 +50,28 @@ describe('LibrosComponent', () => {
     expect(filas[1].querySelector('[data-cy="libro-estado"]')?.textContent).toContain('NO_DISPONIBLE');
   });
 
+  it('muestra los indicadores: títulos, ejemplares y agotados', () => {
+    http.expectOne('/api/libros').flush(libros);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-cy="stat-titulos"]')?.textContent).toContain('2');
+    expect(el.querySelector('[data-cy="stat-ejemplares"]')?.textContent).toContain('5');
+    expect(el.querySelector('[data-cy="stat-agotados"]')?.textContent).toContain('1');
+  });
+
+  it('el buscador filtra por título o autor sin importar mayúsculas ni tildes', () => {
+    http.expectOne('/api/libros').flush(libros);
+    fixture.detectChanges();
+    const buscador = el.querySelector('[data-cy="buscar-libro"]') as HTMLInputElement;
+    buscador.value = 'PROGRAMACION';
+    buscador.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-cy="fila-libro"]').length).toBe(1);
+    buscador.value = 'nada que coincida';
+    buscador.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelector('[data-cy="sin-libros"]')?.textContent).toContain('Ningún libro coincide');
+  });
+
   it('muestra un aviso cuando no hay libros', () => {
     http.expectOne('/api/libros').flush([]);
     fixture.detectChanges();

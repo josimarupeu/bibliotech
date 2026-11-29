@@ -7,6 +7,8 @@ import pe.edu.upeu.bibliotech.dto.PrestamoRequest;
 import pe.edu.upeu.bibliotech.model.Prestamo;
 import pe.edu.upeu.bibliotech.service.PrestamoService;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/prestamos")
 public class PrestamoController {
@@ -15,6 +17,11 @@ public class PrestamoController {
 
     public PrestamoController(PrestamoService prestamoService) {
         this.prestamoService = prestamoService;
+    }
+
+    @GetMapping
+    public List<Prestamo> listar() {
+        return prestamoService.listar();
     }
 
     @PostMapping

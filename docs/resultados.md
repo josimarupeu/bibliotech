@@ -199,4 +199,17 @@ grafo_devolverLibro:     N=9  A=10 P=2 -> A-N+2=3  P+1=3
 | `npm audit` e2e | 19 (1 crítica) por newman → se quitó newman → **0** | `npm audit` |
 | Regresión tras actualizar dependencias | `mvnw clean verify` (24,9 s): 44 + 21 pruebas, 0 fallos, cobertura OK | log de Maven |
 
+## Rediseño de la interfaz (rama feature/ui, 2026-11-29)
+
+Cambios: tarjetas con indicadores, buscador de libros, etiquetas de estado de color, préstamo eligiendo
+estudiante y libro en listas desplegables, tabla de préstamos con filtro Activos/Todos y botón «Devolver» por fila,
+nuevo endpoint `GET /api/prestamos` y datos de ejemplo solo en el perfil `dev` (`config/DatosDemo`).
+
+| Comando | Resultado |
+|---|---|
+| `.\mvnw.cmd clean verify` | Unitarias + Mockito **45** (Tests run: 45, Failures: 0) · Integración **21** (Failures: 0) · `All coverage checks have been met` · BUILD SUCCESS |
+| `npx ng test --watch=false --code-coverage --browsers=ChromeHeadlessCI` | **TOTAL: 35 SUCCESS** · Statements 100 % (123/123) · Branches 92,85 % (13/14) · Functions 94 % (47/50) · Lines 100 % (104/104) |
+| `npx cypress run` | **5 passing**, All specs passed (00:05) |
+| `npx newman@6 run postman/coleccion.json -e postman/entorno.json` | requests **23** / failed 0 · assertions **47** / failed 0 |
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.

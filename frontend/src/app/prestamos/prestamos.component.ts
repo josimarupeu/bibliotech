@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LibroService } from '../libros/libro.service';
-import { Estudiante, Libro, mensajeDeError } from '../modelos';
+import { Estudiante, Libro, Prestamo, mensajeDeError } from '../modelos';
 import { EstudianteService } from './estudiante.service';
 import { PrestamoService } from './prestamo.service';
 
@@ -9,6 +9,8 @@ export interface Aviso {
   tipo: 'ok' | 'error';
   texto: string;
 }
+
+export type FiltroPrestamos = 'ACTIVO' | 'TODOS';
 
 @Component({
   selector: 'app-prestamos',
@@ -23,9 +25,17 @@ export class PrestamosComponent implements OnInit {
 
   readonly estudiantes = signal<Estudiante[]>([]);
   readonly libros = signal<Libro[]>([]);
+  readonly prestamos = signal<Prestamo[]>([]);
+  readonly filtro = signal<FiltroPrestamos>('ACTIVO');
   readonly avisoEstudiante = signal<Aviso | null>(null);
   readonly avisoPrestamo = signal<Aviso | null>(null);
   readonly avisoDevolucion = signal<Aviso | null>(null);
+
+  readonly activos = computed(() => this.prestamos().filter((p) => p.estado === 'ACTIVO').length);
+  readonly devueltos = computed(() => this.prestamos().filter((p) => p.estado === 'DEVUELTO').length);
+  readonly prestamosVisibles = computed(() =>
+    this.filtro() === 'TODOS' ? this.prestamos() : this.prestamos().filter((p) => p.estado === 'ACTIVO'),
+  );
 
   readonly estudianteForm = this.fb.nonNullable.group({
     dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
@@ -37,10 +47,6 @@ export class PrestamosComponent implements OnInit {
     libroId: [null as number | null, [Validators.required, Validators.min(1)]],
   });
 
-  readonly devolucionForm = this.fb.group({
-    prestamoId: [null as number | null, [Validators.required, Validators.min(1)]],
-  });
-
   ngOnInit(): void {
     this.cargar();
   }
@@ -48,6 +54,11 @@ export class PrestamosComponent implements OnInit {
   cargar(): void {
     this.estudianteService.listar().subscribe({ next: (e) => this.estudiantes.set(e), error: () => {} });
     this.libroService.listar().subscribe({ next: (l) => this.libros.set(l), error: () => {} });
+    this.prestamoService.listar().subscribe({ next: (p) => this.prestamos.set(p), error: () => {} });
+  }
+
+  cambiarFiltro(filtro: FiltroPrestamos): void {
+    this.filtro.set(filtro);
   }
 
   registrarEstudiante(): void {
@@ -69,7 +80,7 @@ export class PrestamosComponent implements OnInit {
   prestar(): void {
     if (this.prestamoForm.invalid) {
       this.prestamoForm.markAllAsTouched();
-      this.avisoPrestamo.set({ tipo: 'error', texto: 'Indique el id del estudiante y el id del libro' });
+      this.avisoPrestamo.set({ tipo: 'error', texto: 'Seleccione el estudiante y el libro' });
       return;
     }
     const { estudianteId, libroId } = this.prestamoForm.getRawValue();
@@ -85,14 +96,8 @@ export class PrestamosComponent implements OnInit {
     });
   }
 
-  devolver(): void {
-    if (this.devolucionForm.invalid) {
-      this.devolucionForm.markAllAsTouched();
-      this.avisoDevolucion.set({ tipo: 'error', texto: 'Indique el id del préstamo' });
-      return;
-    }
-    const id = this.devolucionForm.getRawValue().prestamoId!;
-    this.prestamoService.devolver(id).subscribe({
+  devolver(prestamo: Prestamo): void {
+    this.prestamoService.devolver(prestamo.id).subscribe({
       next: (p) => {
         this.avisoDevolucion.set({
           tipo: 'ok',
