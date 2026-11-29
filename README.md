@@ -68,8 +68,20 @@ cd e2e;      npx cypress run          # requiere backend y frontend levantados
 newman run postman/coleccion.json -e postman/entorno.json         # requiere backend levantado
 ```
 
-Si `newman` no está instalado globalmente: `npm i -g newman`, o usar el que trae `e2e/`:
-`.\e2e\node_modules\.bin\newman.cmd run postman/coleccion.json -e postman/entorno.json`.
+Si `newman` no está instalado globalmente: `npm i -g newman`, o sin instalar:
+`npx -y newman run postman/coleccion.json -e postman/entorno.json`. (Newman se quitó de `e2e/package.json`
+por las vulnerabilidades de sus dependencias; ver [docs/seguridad-dependencias.md](docs/seguridad-dependencias.md).)
+
+## Docker, CI/CD y despliegue
+
+- `backend/Dockerfile`: Maven → JRE 17 Alpine con usuario `bibliotech` sin privilegios y healthcheck.
+- `frontend/Dockerfile`: Node → Nginx; sirve Angular y reenvía `/api` a `BACKEND_URL`.
+- `docker-compose.yml`: `db` (postgres:16 con volumen y healthcheck) → `backend` (perfil prod) → `frontend`.
+  Variables en `.env` (copiar de `.env.example`).
+- `.github/workflows/ci.yml`: backend, frontend, SonarCloud, construcción de imágenes + prueba de humo con
+  Compose, y escaneo de dependencias (Trivy + npm audit).
+- `.github/workflows/cd.yml`: con etiqueta `vX.Y.Z` o merge a `main` publica en GHCR y llama a los deploy hooks de Render.
+- Guía paso a paso (GitHub, SonarCloud, Render, Docker local, JMeter): [docs/despliegue.md](docs/despliegue.md).
 
 Reportes: `backend/target/site/jacoco/index.html` y `frontend/coverage/frontend/index.html`.
 
