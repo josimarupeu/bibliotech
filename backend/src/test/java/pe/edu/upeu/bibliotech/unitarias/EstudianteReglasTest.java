@@ -83,6 +83,28 @@ class EstudianteReglasTest {
     }
 
     @Test
+    @DisplayName("RN02-06 DNI nulo se rechaza")
+    void dniNulo_seRechaza() {
+        // Arrange
+        EstudianteRequest datos = new EstudianteRequest(null, "María Quispe");
+        // Act
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> servicio.registrar(datos));
+        // Assert
+        assertEquals("El DNI es obligatorio", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("RN02-07 Nombre nulo se rechaza")
+    void nombreNulo_seRechaza() {
+        // Arrange
+        EstudianteRequest datos = new EstudianteRequest("70123456", null);
+        // Act
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> servicio.registrar(datos));
+        // Assert
+        assertEquals("El nombre es obligatorio", ex.getMessage());
+    }
+
+    @Test
     @DisplayName("RN02-05 DNI duplicado se rechaza con conflicto")
     void dniDuplicado_seRechaza() {
         // Arrange

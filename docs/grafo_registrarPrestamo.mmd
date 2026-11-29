@@ -1,0 +1,20 @@
+%% Grafo de flujo de PrestamoService.registrarPrestamo()  N=15  A=18  P=4  V(G)=5
+flowchart TD
+    N1(("1<br/>buscar libro")) --> N2{"2<br/>D1 ¿libro vacío?"}
+    N2 -- "sí" --> N3(("3<br/>404 libro no existe"))
+    N2 -- "no" --> N4(("4<br/>libro = get()"))
+    N4 --> N5{"5<br/>D2 ¿ejemplares <= 0?"}
+    N5 -- "sí" --> N6(("6<br/>400 sin ejemplares"))
+    N5 -- "no" --> N7(("7<br/>findByIdAndEstado"))
+    N7 --> N8{"8<br/>D3 ¿estudiante vacío?"}
+    N8 -- "sí" --> N9(("9<br/>400 no ACTIVO"))
+    N8 -- "no" --> N10(("10<br/>contar activos"))
+    N10 --> N11{"11<br/>D4 ¿activos >= 3?"}
+    N11 -- "sí" --> N12(("12<br/>400 límite"))
+    N11 -- "no" --> N13(("13<br/>ejemplares - 1"))
+    N13 --> N14(("14<br/>guardar préstamo"))
+    N3 --> N15(("15<br/>fin"))
+    N6 --> N15
+    N9 --> N15
+    N12 --> N15
+    N14 --> N15
