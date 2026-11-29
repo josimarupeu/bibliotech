@@ -1,0 +1,11 @@
+ID,Descripción,Datos de entrada,Resultado esperado,Resultado obtenido,Prueba automatizada
+CP01,Registrar libro válido,"isbn=978001; titulo=Programación Java; autor=Juan Pérez; ejemplares=5","Se registra (201), estado DISPONIBLE","Se registra, estado DISPONIBLE (PASA)",LibroReglasTest.cp01_libroValido_seRegistra
+CP02,ISBN vacío,"isbn=""""; titulo=Programación Java; autor=Juan Pérez; ejemplares=5","Rechazo 400: El ISBN es obligatorio","Rechazo: El ISBN es obligatorio (PASA)",LibroReglasTest.cp02_isbnVacio_seRechaza
+CP02b,ISBN nulo,"isbn=null; titulo=Programación Java; autor=Juan Pérez; ejemplares=5","Rechazo 400: El ISBN es obligatorio","Rechazo: El ISBN es obligatorio (PASA)",LibroReglasTest.cp02b_isbnNulo_seRechaza
+CP03,ISBN duplicado,"isbn=978001 (ya registrado); titulo=Programación Java; autor=Juan Pérez; ejemplares=5","Rechazo 409: Ya existe un libro con el ISBN 978001","Rechazo 409 con el ISBN en el mensaje (PASA)",LibroReglasTest.cp03_isbnDuplicado_seRechaza
+CP04,Título vacío,"isbn=978001; titulo=""   ""; autor=Juan Pérez; ejemplares=5","Rechazo 400: El título es obligatorio","Rechazo: El título es obligatorio (PASA)",LibroReglasTest.cp04_tituloVacio_seRechaza
+CP05,Autor vacío,"isbn=978001; titulo=Programación Java; autor=""""; ejemplares=5","Rechazo 400: El autor es obligatorio","Rechazo: El autor es obligatorio (PASA)",LibroReglasTest.cp05_autorVacio_seRechaza
+CP06,Ejemplares negativos,"isbn=978001; titulo=Programación Java; autor=Juan Pérez; ejemplares=-1","Rechazo 400: ejemplares deben ser >= 0","Rechazo: ...mayores o iguales a 0 (PASA)",LibroReglasTest.cp06_ejemplaresNegativos_seRechaza
+CP06b,Ejemplares nulos,"isbn=978001; titulo=Programación Java; autor=Juan Pérez; ejemplares=null","Rechazo 400","Rechazo 400 (PASA)",LibroReglasTest.cp06b_ejemplaresNulos_seRechaza
+CP07,Borde: 0 ejemplares,"isbn=978001; titulo=Programación Java; autor=Juan Pérez; ejemplares=0","Se registra, estado NO_DISPONIBLE","Se registra, estado NO_DISPONIBLE (PASA)",LibroReglasTest.cp07_bordeCeroEjemplares_noDisponible
+CP08,Borde: 1 ejemplar,"isbn=978001; titulo=Programación Java; autor=Juan Pérez; ejemplares=1","Estado DISPONIBLE","Estado DISPONIBLE (PASA)",LibroReglasTest.cp08_bordeUnEjemplar_disponible

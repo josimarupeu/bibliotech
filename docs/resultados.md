@@ -36,4 +36,50 @@ Comando: `.\mvnw.cmd -DskipTests package` y `java -jar target\bibliotech-backend
 | POST /api/prestamos `{}` | **500** | `{"mensaje":"Error interno del servidor"}` ← **defecto**, ver docs/hallazgos.md |
 | OPTIONS /api/libros con Origin http://localhost:4200 | 200 | `Access-Control-Allow-Origin: http://localhost:4200` |
 
+## Fase 2 · Pruebas del backend (2026-11-29)
+
+### `mvnw test` (Surefire, *Test)
+
+```
+Tests run: 3,  Failures: 0, Errors: 0 -- mockito.EstudianteServiceTest
+Tests run: 6,  Failures: 0, Errors: 0 -- mockito.LibroServiceTest
+Tests run: 8,  Failures: 0, Errors: 0 -- mockito.PrestamoServiceTest
+Tests run: 8,  Failures: 0, Errors: 0 -- unitarias.CaminoBasicoPrestamoTest
+Tests run: 7,  Failures: 0, Errors: 0 -- unitarias.EstudianteReglasTest
+Tests run: 10, Failures: 0, Errors: 0 -- unitarias.LibroReglasTest
+Tests run: 42, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+### `mvnw clean verify` (Surefire + Failsafe *IT + JaCoCo) — 45,4 s
+
+```
+Tests run: 42, Failures: 0, Errors: 0, Skipped: 0            (unitarias + Mockito)
+Tests run: 9,  Failures: 0, Errors: 0 -- integracion.LibroControllerIT
+Tests run: 7,  Failures: 0, Errors: 0 -- integracion.PrestamoFlujoIT
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0            (integración)
+jacoco:check  All coverage checks have been met.
+BUILD SUCCESS
+```
+
+**Total backend: 58 pruebas en verde.**
+
+### Cobertura JaCoCo (unitarias + integración unidas, excluye `BibliotechApplication` y `config/**`)
+
+Fuente: `backend/target/site/jacoco/jacoco.csv` (reporte HTML en `target/site/jacoco/index.html`).
+
+| Métrica | Cubiertas / total | % |
+|---|---|---|
+| Líneas | 153 / 162 | **94,4 %** |
+| Ramas | 41 / 44 | **93,2 %** |
+
+Clases con menor cobertura y qué falta:
+
+| Clase | Líneas | Ramas | Qué falta y por qué |
+|---|---|---|---|
+| `model.Prestamo` | 14/18 (77,8 %) | – | Setters `setId`, `setFechaPrestamo`, `setEstudiante`, `setLibro` y el constructor vacío no los llama el código propio: los usa Hibernate por reflexión en otro camino o no se usan. No aportan lógica; no se prueban a propósito. |
+| `model.Libro` | 18/21 (85,7 %) | 3/4 | Falta la rama `ejemplaresDisponibles == null` de `getEstado()` (la BD no admite nulos, el servicio tampoco) y getters/setters no usados. |
+| `model.Estudiante` | 13/15 (86,7 %) | – | Constructor vacío y `setId` (solo los usa JPA). |
+| `service.EstudianteService` | 16/16 (100 %) | 10/12 | No se probó `dni == null` ni `nombre == null` (sí se probaron vacíos/en blanco). Es la mitad nula de un `||`; se podría agregar un caso. |
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.
