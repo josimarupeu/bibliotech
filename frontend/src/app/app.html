@@ -1,0 +1,10 @@
+<header class="cabecera">
+  <h1>{{ titulo }}</h1>
+  <nav>
+    <a routerLink="/libros" routerLinkActive="activo" data-cy="nav-libros">Libros</a>
+    <a routerLink="/prestamos" routerLinkActive="activo" data-cy="nav-prestamos">Préstamos</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>
