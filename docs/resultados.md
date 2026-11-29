@@ -82,4 +82,43 @@ Clases con menor cobertura y qué falta:
 | `model.Estudiante` | 13/15 (86,7 %) | – | Constructor vacío y `setId` (solo los usa JPA). |
 | `service.EstudianteService` | 16/16 (100 %) | 10/12 | No se probó `dni == null` ni `nombre == null` (sí se probaron vacíos/en blanco). Es la mitad nula de un `||`; se podría agregar un caso. |
 
+## Fase 3 · Frontend Angular (2026-11-29)
+
+Angular CLI 20.3.43 / Angular 20.3.35 (se fijó la versión 20 porque Angular 21+ crea los proyectos con Vitest;
+la 20 todavía usa Karma + Jasmine con el builder `@angular/build:karma`).
+
+### `npx ng test --watch=false --code-coverage --browsers=ChromeHeadlessCI`
+
+```
+Chrome Headless 158.0.0.0 (Windows 10): Executed 29 of 29 SUCCESS (0.387 secs / 0.349 secs)
+TOTAL: 29 SUCCESS
+Statements   : 100% ( 97/97 )
+Branches     : 100% ( 10/10 )
+Functions    : 93.54% ( 29/31 )
+Lines        : 100% ( 89/89 )
+```
+
+| Archivo spec | Pruebas |
+|---|---|
+| app.spec.ts | 1 |
+| libros/libro.service.spec.ts (GET, GET por id, POST) | 3 |
+| libros/libros.component.spec.ts | 9 |
+| prestamos/estudiante.service.spec.ts (GET, POST) | 2 |
+| prestamos/prestamo.service.spec.ts (POST, PUT) | 2 |
+| prestamos/prestamos.component.spec.ts | 12 |
+| **Total** | **29** |
+
+Funciones al 86,66 % en `prestamos.component.ts`: las dos funciones vacías `error: () => {}` de la carga de
+listas no se ejecutan (solo corren si falla el GET de estudiantes/libros).
+
+### `npx ng build` — 8 s
+
+```
+main-FIIU57AM.js      | main          | 289.33 kB | 75.81 kB
+polyfills-5CFQRCPP.js | polyfills     |  34.59 kB | 11.33 kB
+styles-APY3NNEP.css   | styles        | 957 bytes | 957 bytes
+                      | Initial total | 324.87 kB | 88.10 kB
+Application bundle generation complete. [5.549 seconds]
+```
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.
