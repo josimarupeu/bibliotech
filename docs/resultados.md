@@ -121,4 +121,36 @@ styles-APY3NNEP.css   | styles        | 957 bytes | 957 bytes
 Application bundle generation complete. [5.549 seconds]
 ```
 
+## Fase 4 · E2E (Cypress) y API (Newman) (2026-11-29)
+
+Servidores levantados en segundo plano: `java -jar backend/target/bibliotech-backend-1.0.0.jar` (8080, perfil dev)
+y `ng serve` (4200, con proxy `/api` → 8080). Se verificó con `Get-NetTCPConnection` que los puertos eran de esos
+procesos y al terminar se detuvieron (0 puertos ocupados).
+
+### `cd e2e; npx cypress run` (Cypress 16.4.0, Electron 43 headless)
+
+```
+√ Flujo 1: registra un libro y lo ve en la lista como DISPONIBLE (2019ms)
+√ Flujo 1b: con ISBN vacío no se registra y muestra la validación (578ms)
+√ Flujo 2: registra un estudiante y nace ACTIVO (672ms)
+√ Flujo 3: presta un libro, bajan sus ejemplares y un segundo préstamo sin stock se rechaza (2348ms)
+√ Flujo 4: devuelve el préstamo y el libro recupera su ejemplar (544ms)
+5 passing (6s)
+√  All specs passed!   00:06   Tests 5  Passing 5  Failing 0
+```
+
+### `newman run postman/coleccion.json -e postman/entorno.json` (Newman 6.2.3)
+
+```
+│ iterations          │  1 │ 0 │
+│ requests            │ 20 │ 0 │
+│ test-scripts        │ 20 │ 0 │
+│ prerequest-scripts  │  2 │ 0 │
+│ assertions          │ 41 │ 0 │
+total run duration: 1783ms
+average response time: 9ms [min: 6ms, max: 27ms, s.d.: 4ms]
+```
+
+Segunda ejecución seguida: 20 requests / 41 aserciones / 0 fallos (los ISBN y DNI se generan en cada corrida).
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.
