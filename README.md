@@ -96,7 +96,7 @@ Reportes: `backend/target/site/jacoco/index.html` y `frontend/coverage/frontend/
 | `ng` global | No estaba instalado; se usa el CLI local (`npx ng`). Para instalarlo: `npm i -g @angular/cli@20`. |
 | `npm install` en el `ng new` | npm 11 bloquea `--allow-scripts` en instalaciones de proyecto; se ejecutó `npm install` a mano. |
 | mermaid-cli | npm 11 no descarga el Chrome de Puppeteer; se usa el Chrome instalado vía `docs/puppeteer-config.json`. |
-| Mockito | Muestra el aviso "self-attaching inline-mock-maker" en JDK 21+; no afecta los resultados. |
+| Mockito | En JDK 21+ Mockito avisa que pronto no podrá auto-adjuntarse. Se carga como agente (`-javaagent` en Surefire y Failsafe, con la ruta que expone `dependency:properties`), así el aviso desaparece. |
 | `Invoke-RestMethod` | PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes dan 400). Usar `curl.exe --data-binary @archivo.json`. |
 
 ## Documentación
