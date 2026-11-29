@@ -1,0 +1,91 @@
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Registrar estudiante</h2>
+    <form [formGroup]="estudianteForm" (ngSubmit)="registrarEstudiante()" novalidate>
+      <label>
+        DNI
+        <input formControlName="dni" maxlength="8" data-cy="input-dni" />
+      </label>
+      <label>
+        Nombre
+        <input formControlName="nombre" data-cy="input-nombre" />
+      </label>
+      <button type="submit" data-cy="btn-registrar-estudiante">Registrar estudiante</button>
+    </form>
+    @if (avisoEstudiante(); as aviso) {
+      <p [class]="aviso.tipo" data-cy="mensaje-estudiante">{{ aviso.texto }}</p>
+    }
+  </section>
+
+  <section class="tarjeta">
+    <h2>Prestar libro</h2>
+    <form [formGroup]="prestamoForm" (ngSubmit)="prestar()" novalidate>
+      <label>
+        ID estudiante
+        <input type="number" formControlName="estudianteId" data-cy="input-estudiante-id" />
+      </label>
+      <label>
+        ID libro
+        <input type="number" formControlName="libroId" data-cy="input-libro-id" />
+      </label>
+      <button type="submit" data-cy="btn-prestar">Prestar</button>
+    </form>
+    @if (avisoPrestamo(); as aviso) {
+      <p [class]="aviso.tipo" data-cy="mensaje-prestamo">{{ aviso.texto }}</p>
+    }
+  </section>
+
+  <section class="tarjeta">
+    <h2>Devolver libro</h2>
+    <form [formGroup]="devolucionForm" (ngSubmit)="devolver()" novalidate>
+      <label>
+        ID préstamo
+        <input type="number" formControlName="prestamoId" data-cy="input-prestamo-id" />
+      </label>
+      <button type="submit" data-cy="btn-devolver">Devolver</button>
+    </form>
+    @if (avisoDevolucion(); as aviso) {
+      <p [class]="aviso.tipo" data-cy="mensaje-devolucion">{{ aviso.texto }}</p>
+    }
+  </section>
+</div>
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Estudiantes</h2>
+    <table data-cy="tabla-estudiantes">
+      <thead>
+        <tr><th>ID</th><th>DNI</th><th>Nombre</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (e of estudiantes(); track e.id) {
+          <tr data-cy="fila-estudiante" [attr.data-dni]="e.dni">
+            <td data-cy="estudiante-id">{{ e.id }}</td>
+            <td>{{ e.dni }}</td>
+            <td>{{ e.nombre }}</td>
+            <td>{{ e.estado }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Libros</h2>
+    <table data-cy="tabla-libros-prestamo">
+      <thead>
+        <tr><th>ID</th><th>ISBN</th><th>Título</th><th>Ejemplares</th></tr>
+      </thead>
+      <tbody>
+        @for (l of libros(); track l.id) {
+          <tr data-cy="fila-libro-prestamo" [attr.data-isbn]="l.isbn">
+            <td>{{ l.id }}</td>
+            <td>{{ l.isbn }}</td>
+            <td>{{ l.titulo }}</td>
+            <td data-cy="libro-ejemplares">{{ l.ejemplaresDisponibles }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>

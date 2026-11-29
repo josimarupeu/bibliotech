@@ -1,0 +1,75 @@
+<section class="tarjeta">
+  <h2>Registrar libro</h2>
+  <form [formGroup]="form" (ngSubmit)="registrar()" novalidate data-cy="form-libro">
+    <label>
+      ISBN
+      <input formControlName="isbn" data-cy="input-isbn" />
+      @if (invalido('isbn')) {
+        <small class="error" data-cy="error-isbn">El ISBN es obligatorio</small>
+      }
+    </label>
+    <label>
+      Título
+      <input formControlName="titulo" data-cy="input-titulo" />
+      @if (invalido('titulo')) {
+        <small class="error" data-cy="error-titulo">El título es obligatorio</small>
+      }
+    </label>
+    <label>
+      Autor
+      <input formControlName="autor" data-cy="input-autor" />
+      @if (invalido('autor')) {
+        <small class="error" data-cy="error-autor">El autor es obligatorio</small>
+      }
+    </label>
+    <label>
+      Ejemplares
+      <input type="number" formControlName="ejemplaresDisponibles" data-cy="input-ejemplares" />
+      @if (invalido('ejemplaresDisponibles')) {
+        <small class="error" data-cy="error-ejemplares">Debe ser un número mayor o igual a 0</small>
+      }
+    </label>
+    <button type="submit" data-cy="btn-registrar-libro">Registrar</button>
+  </form>
+
+  @if (mensajeExito()) {
+    <p class="ok" data-cy="mensaje-exito">{{ mensajeExito() }}</p>
+  }
+  @if (mensajeError()) {
+    <p class="error" data-cy="mensaje-error">{{ mensajeError() }}</p>
+  }
+</section>
+
+<section class="tarjeta">
+  <h2>Libros</h2>
+  <table data-cy="tabla-libros">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>ISBN</th>
+        <th>Título</th>
+        <th>Autor</th>
+        <th>Ejemplares</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (libro of libros(); track libro.id) {
+        <tr data-cy="fila-libro" [attr.data-isbn]="libro.isbn">
+          <td data-cy="libro-id">{{ libro.id }}</td>
+          <td data-cy="libro-isbn">{{ libro.isbn }}</td>
+          <td data-cy="libro-titulo">{{ libro.titulo }}</td>
+          <td data-cy="libro-autor">{{ libro.autor }}</td>
+          <td data-cy="libro-ejemplares">{{ libro.ejemplaresDisponibles }}</td>
+          <td data-cy="libro-estado">
+            <span [class]="libro.estado === 'DISPONIBLE' ? 'chip ok' : 'chip error'">{{ libro.estado }}</span>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" data-cy="sin-libros">No hay libros registrados</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

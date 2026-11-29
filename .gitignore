@@ -1,0 +1,33 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Cypress
+e2e/cypress/videos/
+e2e/cypress/screenshots/
+e2e/cypress/downloads/
+
+# JMeter
+performance/resultados/
+performance/reporte/
+*.jtl
+
+# Newman
+postman/reporte*.html
+
+# Variables de entorno (solo se sube .env.example)
+.env
+
+# IDE / SO
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
