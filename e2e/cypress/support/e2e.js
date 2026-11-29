@@ -18,6 +18,13 @@ Cypress.Commands.add('registrarLibroUI', (isbn, titulo, autor, ejemplares) => {
   cy.get('[data-cy=btn-registrar-libro]').click();
 });
 
+/** Elige en una lista desplegable la opción cuyo atributo data-* coincide (Angular usa valores internos tipo "3: 7"). */
+Cypress.Commands.add('elegirOpcion', (selectCy, atributo, valor) => {
+  cy.get(`[data-cy=${selectCy}] option[${atributo}="${valor}"]`)
+    .invoke('text')
+    .then((texto) => cy.get(`[data-cy=${selectCy}]`).select(texto.trim()));
+});
+
 /** Registra un estudiante desde la pantalla /prestamos y devuelve su id (leído de la tabla). */
 Cypress.Commands.add('registrarEstudianteUI', (dni, nombre) => {
   cy.visit('/prestamos');

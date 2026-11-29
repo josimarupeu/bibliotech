@@ -1,75 +1,134 @@
-<section class="tarjeta">
-  <h2>Registrar libro</h2>
-  <form [formGroup]="form" (ngSubmit)="registrar()" novalidate data-cy="form-libro">
-    <label>
-      ISBN
-      <input formControlName="isbn" data-cy="input-isbn" />
-      @if (invalido('isbn')) {
-        <small class="error" data-cy="error-isbn">El ISBN es obligatorio</small>
-      }
-    </label>
-    <label>
-      Título
-      <input formControlName="titulo" data-cy="input-titulo" />
-      @if (invalido('titulo')) {
-        <small class="error" data-cy="error-titulo">El título es obligatorio</small>
-      }
-    </label>
-    <label>
-      Autor
-      <input formControlName="autor" data-cy="input-autor" />
-      @if (invalido('autor')) {
-        <small class="error" data-cy="error-autor">El autor es obligatorio</small>
-      }
-    </label>
-    <label>
-      Ejemplares
-      <input type="number" formControlName="ejemplaresDisponibles" data-cy="input-ejemplares" />
-      @if (invalido('ejemplaresDisponibles')) {
-        <small class="error" data-cy="error-ejemplares">Debe ser un número mayor o igual a 0</small>
-      }
-    </label>
-    <button type="submit" data-cy="btn-registrar-libro">Registrar</button>
-  </form>
+<div class="page-head">
+  <div>
+    <h2>Catálogo de libros</h2>
+    <p>Registra nuevos títulos y consulta su disponibilidad.</p>
+  </div>
+</div>
 
-  @if (mensajeExito()) {
-    <p class="ok" data-cy="mensaje-exito">{{ mensajeExito() }}</p>
-  }
-  @if (mensajeError()) {
-    <p class="error" data-cy="mensaje-error">{{ mensajeError() }}</p>
-  }
+<section class="stats">
+  <div class="stat">
+    <span class="stat-icon">📚</span>
+    <div>
+      <div class="stat-valor" data-cy="stat-titulos">{{ totalTitulos() }}</div>
+      <div class="stat-label">Títulos registrados</div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="stat-icon ok">✔</span>
+    <div>
+      <div class="stat-valor" data-cy="stat-ejemplares">{{ totalEjemplares() }}</div>
+      <div class="stat-label">Ejemplares disponibles</div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="stat-icon err">⛔</span>
+    <div>
+      <div class="stat-valor" data-cy="stat-agotados">{{ agotados() }}</div>
+      <div class="stat-label">Títulos agotados</div>
+    </div>
+  </div>
 </section>
 
-<section class="tarjeta">
-  <h2>Libros</h2>
-  <table data-cy="tabla-libros">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>ISBN</th>
-        <th>Título</th>
-        <th>Autor</th>
-        <th>Ejemplares</th>
-        <th>Estado</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (libro of libros(); track libro.id) {
-        <tr data-cy="fila-libro" [attr.data-isbn]="libro.isbn">
-          <td data-cy="libro-id">{{ libro.id }}</td>
-          <td data-cy="libro-isbn">{{ libro.isbn }}</td>
-          <td data-cy="libro-titulo">{{ libro.titulo }}</td>
-          <td data-cy="libro-autor">{{ libro.autor }}</td>
-          <td data-cy="libro-ejemplares">{{ libro.ejemplaresDisponibles }}</td>
-          <td data-cy="libro-estado">
-            <span [class]="libro.estado === 'DISPONIBLE' ? 'chip ok' : 'chip error'">{{ libro.estado }}</span>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="6" data-cy="sin-libros">No hay libros registrados</td>
-        </tr>
+<div class="layout">
+  <section class="card">
+    <div class="card-head">
+      <h3>➕ Registrar libro</h3>
+    </div>
+    <div class="card-body">
+      <form class="form" [formGroup]="form" (ngSubmit)="registrar()" novalidate data-cy="form-libro">
+        <label class="campo">
+          ISBN
+          <input formControlName="isbn" placeholder="Ej. 978001" data-cy="input-isbn" />
+          @if (invalido('isbn')) {
+            <small class="error" data-cy="error-isbn">El ISBN es obligatorio</small>
+          }
+        </label>
+        <label class="campo">
+          Título
+          <input formControlName="titulo" placeholder="Ej. Programación Java" data-cy="input-titulo" />
+          @if (invalido('titulo')) {
+            <small class="error" data-cy="error-titulo">El título es obligatorio</small>
+          }
+        </label>
+        <label class="campo">
+          Autor
+          <input formControlName="autor" placeholder="Ej. Juan Pérez" data-cy="input-autor" />
+          @if (invalido('autor')) {
+            <small class="error" data-cy="error-autor">El autor es obligatorio</small>
+          }
+        </label>
+        <label class="campo">
+          Ejemplares disponibles
+          <input type="number" min="0" formControlName="ejemplaresDisponibles" data-cy="input-ejemplares" />
+          @if (invalido('ejemplaresDisponibles')) {
+            <small class="error" data-cy="error-ejemplares">Debe ser un número mayor o igual a 0</small>
+          }
+        </label>
+        <button class="btn" type="submit" data-cy="btn-registrar-libro">Registrar libro</button>
+      </form>
+
+      @if (mensajeExito()) {
+        <p class="alert ok" data-cy="mensaje-exito">{{ mensajeExito() }}</p>
       }
-    </tbody>
-  </table>
-</section>
+      @if (mensajeError()) {
+        <p class="alert error" data-cy="mensaje-error">{{ mensajeError() }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>
+        Libros
+        <span class="contador">({{ librosFiltrados().length }} de {{ libros().length }})</span>
+      </h3>
+      <label class="buscador">
+        <span>🔍</span>
+        <input
+          type="search"
+          placeholder="Buscar por ISBN, título o autor"
+          aria-label="Buscar libros"
+          (input)="buscar($any($event.target).value)"
+          data-cy="buscar-libro"
+        />
+      </label>
+    </div>
+    <div class="tabla-wrap">
+      <table data-cy="tabla-libros">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>ISBN</th>
+            <th>Título / Autor</th>
+            <th>Ejemplares</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (libro of librosFiltrados(); track libro.id) {
+            <tr data-cy="fila-libro" [attr.data-isbn]="libro.isbn">
+              <td class="mono" data-cy="libro-id">{{ libro.id }}</td>
+              <td class="mono" data-cy="libro-isbn">{{ libro.isbn }}</td>
+              <td>
+                <strong data-cy="libro-titulo">{{ libro.titulo }}</strong>
+                <span class="secundario" data-cy="libro-autor">{{ libro.autor }}</span>
+              </td>
+              <td class="num" data-cy="libro-ejemplares">{{ libro.ejemplaresDisponibles }}</td>
+              <td data-cy="libro-estado">
+                <span class="badge" [class.ok]="libro.estado === 'DISPONIBLE'" [class.error]="libro.estado !== 'DISPONIBLE'">{{
+                  libro.estado === 'DISPONIBLE' ? 'DISPONIBLE' : 'NO_DISPONIBLE'
+                }}</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="vacio" data-cy="sin-libros">
+                {{ libros().length ? 'Ningún libro coincide con la búsqueda' : 'No hay libros registrados' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

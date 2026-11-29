@@ -17,6 +17,13 @@ describe('PrestamoService', () => {
 
   afterEach(() => http.verify());
 
+  it('listar hace GET /api/prestamos', () => {
+    service.listar().subscribe();
+    const req = http.expectOne('/api/prestamos');
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+  });
+
   it('prestar hace POST /api/prestamos con {estudianteId, libroId}', () => {
     service.prestar(3, 9).subscribe();
     const req = http.expectOne('/api/prestamos');

@@ -154,6 +154,19 @@ class PrestamoServiceTest {
     }
 
     @Test
+    @DisplayName("Listar pide los préstamos ordenados por id descendente")
+    void listar_ordenaPorIdDescendente() {
+        // Arrange
+        when(prestamoRepository.findAll(org.springframework.data.domain.Sort.by(
+                org.springframework.data.domain.Sort.Direction.DESC, "id"))).thenReturn(java.util.List.of());
+        // Act
+        prestamoService.listar();
+        // Assert
+        verify(prestamoRepository).findAll(org.springframework.data.domain.Sort.by(
+                org.springframework.data.domain.Sort.Direction.DESC, "id"));
+    }
+
+    @Test
     @DisplayName("Rechazo: devolver un préstamo inexistente no guarda nada")
     void devolverLibro_inexistente_noGuarda() {
         // Arrange

@@ -824,6 +824,42 @@
           ]
         },
         {
+          "name": "17b Listar préstamos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Incluye el préstamo creado como ACTIVO\", function () {",
+                  "    const id = Number(pm.collectionVariables.get(\"prestamoId\"));",
+                  "    const p = pm.response.json().find(x => x.id === id);",
+                  "    pm.expect(p).to.not.be.undefined;",
+                  "    pm.expect(p.estado).to.eql(\"ACTIVO\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "18 Devolver libro (RN-04)",
           "request": {
             "method": "PUT",
