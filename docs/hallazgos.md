@@ -2,8 +2,14 @@
 
 Proceso seguido: 1) escribir la prueba que describe el comportamiento correcto, 2) ejecutarla y verla
 **fallar** contra el código existente, 3) corregir, 4) dejar la prueba como **regresión en verde**.
-Pruebas: `backend/src/test/java/pe/edu/upeu/bibliotech/integracion/HallazgosIT.java` y los requests 21–22 de
-`postman/coleccion.json`.
+Pruebas: `integracion/HallazgosIT.java` (H1, H2), `integracion/ConcurrenciaPrestamoIT.java` (H3) y los
+requests 21–22 de `postman/coleccion.json`.
+
+| Id | Defecto | Severidad | Estado |
+|---|---|---|---|
+| H1 | Préstamo con ids nulos → 500 | Media | Corregido, regresión en verde |
+| H2 | ISBN/DNI con espacios se aceptan como distintos | Media | Corregido, regresión en verde |
+| H3 | Préstamos simultáneos del último ejemplar: se aprueban todos | Alta | Corregido, regresión en verde |
 
 ---
 
@@ -72,10 +78,48 @@ requests 22 / failed 0 · assertions 45 / failed 0
 
 ---
 
-## Riesgo identificado y NO verificado: dos préstamos simultáneos del último ejemplar
+## H3 · Préstamos simultáneos del último ejemplar: se aprueban todos
 
-`registrarPrestamo` lee `ejemplaresDisponibles`, decide y luego escribe, sin bloqueo ni `@Version`. Dos
-peticiones concurrentes podrían leer ambas `1` y dejar el stock en `0` con dos préstamos (o en `-1`). No se
-escribió aún la prueba concurrente (hilos + `CountDownLatch` sobre `@SpringBootTest`), así que **no se afirma**
-que ocurra. Corrección propuesta: `@Version` en `Libro` (bloqueo optimista → 409) o
-`@Lock(PESSIMISTIC_WRITE)` en la consulta del libro.
+| Campo | Detalle |
+|---|---|
+| Severidad | **Alta** (rompe RN-03: se prestan más ejemplares de los que existen) |
+| Cómo se detectó | Prueba de concurrencia `integracion/ConcurrenciaPrestamoIT`: 10 hilos, cada uno con un estudiante ACTIVO distinto, llaman a `registrarPrestamo()` en el mismo instante (`CyclicBarrier`) sobre un libro con **1** ejemplar |
+| Esperado | 1 préstamo aprobado, 9 rechazados, stock final 0 |
+| Obtenido (antes) | **10 préstamos aprobados de 10** (en 3 de 3 corridas) |
+| Causa | Condición de carrera *leer → decidir → escribir*: las 10 transacciones leen `ejemplaresDisponibles = 1` antes de que ninguna guarde, todas pasan la decisión D2 y todas escriben `0` (actualización perdida). |
+| Corrección | **Bloqueo optimista**: campo `@Version long version` en `Libro` (con `@ColumnDefault("0")` para poder agregarlo a una tabla PostgreSQL con datos). Hibernate actualiza con `... where id = ? and version = ?`; la primera transacción gana y las demás reciben `ObjectOptimisticLockingFailureException`, que `ManejadorErrores` devuelve como **409** "El libro fue modificado por otra operación al mismo tiempo; intente de nuevo". |
+| Por qué optimista y no `SELECT … FOR UPDATE` | No cambia el código de `registrarPrestamo()` (su grafo y V(G) = 5 siguen iguales), no bloquea filas mientras dura la transacción y en una biblioteca los choques por el mismo libro son raros. El costo: el perdedor debe reintentar. |
+
+### Salida en rojo (antes de corregir)
+
+Comando (3 veces): `.\mvnw.cmd verify -Dit.test=ConcurrenciaPrestamoIT -Dtest=NoExiste -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true`
+
+```
+corrida 1: Tests run: 1, Failures: 1  AssertionFailedError: préstamos aprobados ==> expected: <1> but was: <10>
+corrida 2: Tests run: 1, Failures: 1  AssertionFailedError: préstamos aprobados ==> expected: <1> but was: <10>
+corrida 3: Tests run: 1, Failures: 1  AssertionFailedError: préstamos aprobados ==> expected: <1> but was: <10>
+```
+
+### Salida en verde (después de corregir)
+
+```
+corridas 1, 2 y 3: Tests run: 1, Failures: 0, Errors: 0 -- in ConcurrenciaPrestamoIT   BUILD SUCCESS
+```
+
+### Comprobación por HTTP real (backend levantado, perfil dev)
+
+10 peticiones `POST /api/prestamos` en paralelo con `curl.exe --parallel --parallel-immediate` sobre un libro
+nuevo con 1 ejemplar:
+
+```
+Códigos HTTP: 201 x1, 409 x9   (409 = "El libro fue modificado por otra operación al mismo tiempo; intente de nuevo")
+Ejemplares finales del libro: 0
+Préstamos guardados de ese libro: 1
+```
+
+Prueba adicional en `LibroControllerIT.conflictoConcurrencia_409`: la excepción de bloqueo optimista se
+traduce a 409 con el mensaje esperado.
+
+**Límite conocido:** la misma carrera podría permitir que un estudiante supere los 3 préstamos activos si
+envía varias solicitudes simultáneas por libros *distintos* (la decisión D4 cuenta préstamos, no bloquea al
+estudiante). No se probó; se registra como mejora futura (por ejemplo `@Version` también en `Estudiante`).

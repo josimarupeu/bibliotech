@@ -212,4 +212,20 @@ nuevo endpoint `GET /api/prestamos` y datos de ejemplo solo en el perfil `dev` (
 | `npx cypress run` | **5 passing**, All specs passed (00:05) |
 | `npx newman@6 run postman/coleccion.json -e postman/entorno.json` | requests **23** / failed 0 · assertions **47** / failed 0 |
 
+## Hallazgo H3 de concurrencia y CI de E2E/API (rama feature/concurrencia, 2026-11-29)
+
+| Comando | Resultado |
+|---|---|
+| `mvnw verify -Dit.test=ConcurrenciaPrestamoIT ...` antes de corregir (×3) | 3/3 **en rojo**: `préstamos aprobados ==> expected: <1> but was: <10>` |
+| Lo mismo después de `@Version` en `Libro` (×3) | 3/3 **en verde** |
+| 10 × `POST /api/prestamos` en paralelo (`curl --parallel`) | `201 x1, 409 x9`; ejemplares finales 0; 1 préstamo guardado |
+| `.\mvnw.cmd clean verify` (23,2 s) | Unitarias + Mockito **45** · Integración **23** (ConcurrenciaPrestamoIT 1, HallazgosIT 5, LibroControllerIT 10, PrestamoFlujoIT 7) · `All coverage checks have been met` |
+| JaCoCo | Líneas **168/177 = 94,9 %** · Ramas **49/50 = 98,0 %** |
+| `npx cypress run` | **5 passing** |
+| `npx newman@6 run ...` | requests **23** / assertions **47** / 0 fallos |
+
+`ci.yml` tiene ahora un job **E2E y API (Cypress + Newman)** que levanta backend y frontend en el runner y corre ambas
+herramientas, y el escaneo Trivy usa `.trivyignore` para los 2 riesgos aceptados de `spring-webmvc`.
+Estos cambios del CI **no se han ejecutado en GitHub** (aún no hay push).
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.
