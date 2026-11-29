@@ -2,12 +2,12 @@
 # ---------- Etapa 1: compilar con Maven ----------
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
-# Primero solo el pom: la capa de dependencias se reutiliza si no cambia
 COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
 COPY src ./src
-# Las pruebas ya corren en CI (mvn verify); aquí solo se empaqueta
-RUN mvn -B -q -DskipTests package \
+# Caché de BuildKit para ~/.m2: las dependencias se reutilizan entre builds sin guardarlas en la imagen.
+# Las pruebas ya corren en CI (mvn verify); aquí solo se empaqueta.
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -DskipTests -Djacoco.skip=true package \
  && cp target/bibliotech-backend-*.jar /app/app.jar
 
 # ---------- Etapa 2: imagen de ejecución mínima ----------
