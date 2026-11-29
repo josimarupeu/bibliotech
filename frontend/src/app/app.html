@@ -1,10 +1,23 @@
 <header class="cabecera">
-  <h1>{{ titulo }}</h1>
+  <div class="marca">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        <path d="M9 7h7M9 11h5" />
+      </svg>
+    </span>
+    <div>
+      <h1>{{ titulo }}</h1>
+      <span class="lema">Biblioteca universitaria · UPeU</span>
+    </div>
+  </div>
   <nav>
-    <a routerLink="/libros" routerLinkActive="activo" data-cy="nav-libros">Libros</a>
-    <a routerLink="/prestamos" routerLinkActive="activo" data-cy="nav-prestamos">Préstamos</a>
+    <a routerLink="/libros" routerLinkActive="activo" data-cy="nav-libros">📚 Catálogo</a>
+    <a routerLink="/prestamos" routerLinkActive="activo" data-cy="nav-prestamos">🔄 Préstamos</a>
   </nav>
 </header>
 <main>
   <router-outlet />
 </main>
+<footer class="pie">BiblioTech · Pruebas y Despliegue del Software</footer>

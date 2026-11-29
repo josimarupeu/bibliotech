@@ -40,19 +40,24 @@ describe('BiblioTech · flujos E2E', () => {
         .invoke('text')
         .then((t) => Number(t.trim()))
         .as('libroId');
+      cy.wrap(isbn).as('isbn');
     });
-    cy.dniUnico().then((dni) => cy.registrarEstudianteUI(dni, 'Luis Mamani').as('estudianteId'));
+    cy.dniUnico().then((dni) => {
+      cy.registrarEstudianteUI(dni, 'Luis Mamani');
+      cy.wrap(dni).as('dni');
+    });
 
-    cy.get('@libroId').then((libroId) => {
-      cy.get('@estudianteId').then((estudianteId) => {
-        // primer préstamo: OK
-        cy.get('[data-cy=input-estudiante-id]').clear().type(String(estudianteId));
-        cy.get('[data-cy=input-libro-id]').clear().type(String(libroId));
+    cy.get('@isbn').then((isbn) => {
+      cy.get('@dni').then((dni) => {
+        // primer préstamo: se eligen estudiante y libro en las listas desplegables
+        cy.elegirOpcion('select-estudiante', 'data-dni', dni);
+        cy.elegirOpcion('select-libro', 'data-isbn', isbn);
         cy.get('[data-cy=btn-prestar]').click();
         cy.get('[data-cy=mensaje-prestamo]')
           .should('have.class', 'ok')
           .and('contain', 'registrado')
           .and('contain', ': 0');
+        cy.get('[data-cy=fila-prestamo]').first().should('contain', 'Luis Mamani').and('contain', 'ACTIVO');
 
         // segundo préstamo del mismo libro: sin stock
         cy.get('[data-cy=btn-prestar]').click();
@@ -90,11 +95,16 @@ describe('BiblioTech · flujos E2E', () => {
     });
     cy.visit('/prestamos');
     cy.get('@prestamoId').then((prestamoId) => {
-      cy.get('[data-cy=input-prestamo-id]').type(String(prestamoId));
-      cy.get('[data-cy=btn-devolver]').click();
+      // botón Devolver de la fila del préstamo
+      cy.get(`[data-cy=fila-prestamo][data-id="${prestamoId}"] [data-cy=btn-devolver]`).click();
       cy.get('[data-cy=mensaje-devolucion]').should('contain', `Préstamo #${prestamoId} devuelto`).and('contain', '1');
-      cy.get('[data-cy=btn-devolver]').click();
-      cy.get('[data-cy=mensaje-devolucion]').should('contain', 'El préstamo ya fue devuelto');
+      // ya no aparece entre los activos; en "Todos" figura como DEVUELTO y sin botón
+      cy.get(`[data-cy=fila-prestamo][data-id="${prestamoId}"]`).should('not.exist');
+      cy.get('[data-cy=filtro-todos]').click();
+      cy.get(`[data-cy=fila-prestamo][data-id="${prestamoId}"]`).within(() => {
+        cy.get('[data-cy=estado-prestamo]').should('have.text', 'DEVUELTO');
+        cy.get('[data-cy=btn-devolver]').should('not.exist');
+      });
     });
   });
 });
