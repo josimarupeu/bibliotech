@@ -1,0 +1,82 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publicar:
+    name: Publicar ${{ matrix.componente }} en GHCR
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        componente: [backend, frontend]
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Versión de la imagen
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Nombre en minúsculas (GHCR lo exige)
+        id: nombre
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ steps.nombre.outputs.owner }}/bibliotech-${{ matrix.componente }}
+          tags: |
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=latest
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.componente }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.componente }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.componente }}
+
+  desplegar:
+    name: Desplegar en Render
+    runs-on: ubuntu-latest
+    needs: publicar
+    environment: produccion
+    steps:
+      - name: Disparar deploy hooks con la imagen versionada
+        env:
+          HOOK_BACKEND: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+          HOOK_FRONTEND: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+          VERSION: ${{ needs.publicar.outputs.version }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          if [ -z "$HOOK_BACKEND" ] || [ -z "$HOOK_FRONTEND" ]; then
+            echo "::warning::Faltan los secretos RENDER_DEPLOY_HOOK_*; no se despliega"
+            exit 0
+          fi
+          enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$1"; }
+          curl -fsS -X POST "${HOOK_BACKEND}&imgURL=$(enc ghcr.io/${owner}/bibliotech-backend:${VERSION})"
+          curl -fsS -X POST "${HOOK_FRONTEND}&imgURL=$(enc ghcr.io/${owner}/bibliotech-frontend:${VERSION})"
+          echo "Desplegada la versión ${VERSION}"

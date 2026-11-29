@@ -187,4 +187,16 @@ grafo_devolverLibro:     N=9  A=10 P=2 -> A-N+2=3  P+1=3
 
 `CaminoBasicoPrestamoTest` tiene 5 + 3 = 8 métodos (`c1_libroNoExiste` … `c3_devolucionExitosa`), todos en verde.
 
+## Fase 6 · CI/CD, contenedores, rendimiento y seguridad (2026-11-29)
+
+| Elemento | Estado | Evidencia |
+|---|---|---|
+| Dockerfiles, Compose, `.dockerignore`, `.env.example` | Escritos y revisados | **No construidos aquí: no hay Docker.** El job `docker-build` del CI los construye y hace una prueba de humo con Compose |
+| `ci.yml` / `cd.yml` | Escritos (acciones en sus últimas versiones mayores consultadas en la API de GitHub) | **No ejecutados**: el repositorio aún no está en GitHub (no se hizo push) |
+| `performance/bibliotech.jmx` | Escrito; XML validado (`[xml]` de PowerShell): setUp 1 hilo, grupos de 20 y 100 hilos, 9 samplers | **No ejecutado: JMeter no está instalado.** Sin promedio/p95/throughput/% error todavía |
+| Escaneo backend (OSV) | Antes: 73 dependencias, 6 con avisos → después: 74, **1 con avisos** (`spring-webmvc`, sin arreglo en Boot 3) | `node osv-maven.js deps.txt` |
+| `npm audit` frontend | 16 moderadas (todas en `@angular/cli`); `--omit=dev`: **0** | `npm audit` |
+| `npm audit` e2e | 19 (1 crítica) por newman → se quitó newman → **0** | `npm audit` |
+| Regresión tras actualizar dependencias | `mvnw clean verify` (24,9 s): 44 + 21 pruebas, 0 fallos, cobertura OK | log de Maven |
+
 Nota: `Invoke-RestMethod` de PowerShell 5.1 no envía el cuerpo en UTF-8 (las tildes producen 400 "JSON no válido"); por eso se usó `curl.exe --data-binary @archivo.json`.
