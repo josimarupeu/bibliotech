@@ -1,0 +1,76 @@
+﻿# 2026-11-29 18:31  |  cd backend; .\mvnw.cmd test
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< pe.edu.upeu:bibliotech-backend >-------------------
+[INFO] Building bibliotech-backend 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ bibliotech-backend ---
+[INFO] argLine set to -javaagent:C:\\Users\\ASUS\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\bibliotech\\backend\\target\\jacoco.exec,append=true,excludes=**/BibliotechApplication*:**/config/**
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ bibliotech-backend ---
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bibliotech-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 26 source files with javac [debug parameters release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bibliotech-backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bibliotech-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ bibliotech-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running pe.edu.upeu.bibliotech.mockito.EstudianteServiceTest
+.\mvnw.cmd : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future 
+releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
+https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+En línea: 4 Carácter: 6
++ $o = .\mvnw.cmd test 2>&1 | Out-String; Set-Content "$ev\mvn_test.txt ...
++      ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: A Java agent has been loaded dynamically 
+(C:\Users\ASUS\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has 
+been appended
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.071 s -- in pe.edu.upeu.bibliotech.mockito.EstudianteServiceTest
+[INFO] Running pe.edu.upeu.bibliotech.mockito.LibroServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.162 s -- in pe.edu.upeu.bibliotech.mockito.LibroServiceTest
+[INFO] Running pe.edu.upeu.bibliotech.mockito.PrestamoServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.185 s -- in pe.edu.upeu.bibliotech.mockito.PrestamoServiceTest
+[INFO] Running pe.edu.upeu.bibliotech.unitarias.CaminoBasicoPrestamoTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in pe.edu.upeu.bibliotech.unitarias.CaminoBasicoPrestamoTest
+[INFO] Running pe.edu.upeu.bibliotech.unitarias.EstudianteReglasTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.101 s -- in pe.edu.upeu.bibliotech.unitarias.EstudianteReglasTest
+[INFO] Running pe.edu.upeu.bibliotech.unitarias.LibroReglasTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.228 s -- in pe.edu.upeu.bibliotech.unitarias.LibroReglasTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report-unitarias) @ bibliotech-backend ---
+[INFO] Loading execution data file D:\bibliotech\backend\target\jacoco.exec
+[INFO] Analyzed bundle 'bibliotech-backend' with 20 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.487 s
+[INFO] Finished at: 2026-11-29T18:31:49-05:00
+[INFO] ------------------------------------------------------------------------
+
