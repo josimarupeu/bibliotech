@@ -16,7 +16,7 @@ e2e/cypress/downloads/
 
 # JMeter
 performance/resultados/
-performance/reporte/
+performance/reporte*/
 *.jtl
 
 # Newman

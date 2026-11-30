@@ -1,9 +1,11 @@
-# Perfil prod: TODO por variables de entorno, sin valores por defecto ni consola H2
+# Perfil prod: TODO por variables de entorno, sin valores por defecto ni consola H2.
+# Opción 1 (docker-compose): SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD
+# Opción 2 (Render Blueprint): DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, que render.yaml toma de la base
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD}}
   jpa:
     show-sql: false
     hibernate:

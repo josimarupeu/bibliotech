@@ -1,0 +1,51 @@
+# Render Blueprint: crea la base PostgreSQL y los dos servicios web desde las imágenes de GHCR.
+# Render → New → Blueprint → elegir este repositorio → completar BACKEND_URL → Apply.
+# Las credenciales de la base las genera Render y se inyectan solas (fromDatabase): nadie las escribe a mano.
+databases:
+  - name: bibliotech-db
+    plan: free
+    databaseName: bibliotech
+    user: bibliotech
+
+services:
+  - type: web
+    name: bibliotech-backend
+    runtime: image
+    image:
+      url: ghcr.io/josimarupeu/bibliotech-backend:latest
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: bibliotech-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: bibliotech-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: bibliotech-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: bibliotech-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: bibliotech-db
+          property: password
+
+  - type: web
+    name: bibliotech-frontend
+    runtime: image
+    image:
+      url: ghcr.io/josimarupeu/bibliotech-frontend:latest
+    plan: free
+    envVars:
+      # URL pública del backend que Render asigna, p. ej. https://bibliotech-backend-xxxx.onrender.com (sin "/" final)
+      - key: BACKEND_URL
+        sync: false

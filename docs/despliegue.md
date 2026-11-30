@@ -92,7 +92,23 @@ En GitHub → tu perfil → **Packages** → cada paquete → **Package settings
 (así Render puede descargarlas sin credenciales). Si prefieres privado, en Render agrega una *Registry Credential*
 con un token de GitHub con permiso `read:packages`.
 
-### 3.2 Base de datos
+### 3.2 Opción rápida: Blueprint (`render.yaml`) — recomendada
+
+El repositorio trae `render.yaml`, que crea la base `bibliotech-db` y los servicios `bibliotech-backend` y
+`bibliotech-frontend` (plan Free). Las credenciales de la base las genera Render y se pasan al backend con
+`fromDatabase` (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`): **no hay que copiar contraseñas**.
+
+1. <https://dashboard.render.com> → inicia sesión con GitHub y autoriza el acceso al repositorio `bibliotech`.
+2. **New → Blueprint** → elige `josimarupeu/bibliotech` (rama `main`) → Render lee `render.yaml`.
+3. Te pide `BACKEND_URL` para el frontend: escribe `https://bibliotech-backend.onrender.com`. Si Render le asigna
+   otro nombre al backend (por ejemplo con sufijo), corrígelo después en *bibliotech-frontend → Environment*.
+4. **Apply**. Espera a que la base y los dos servicios queden en *Live*.
+5. Prueba `https://<backend>.onrender.com/api/libros` y `https://<frontend>.onrender.com/libros`.
+
+Luego sigue con [3.5 Deploy hooks](#35-deploy-hooks-para-el-cd). Las secciones siguientes (base y servicios
+creados a mano) son la alternativa si no usas el Blueprint.
+
+### 3.2b Alternativa manual: base de datos
 
 Render → **New → Postgres** → nombre `bibliotech-db`, región la misma que usarás para los servicios, plan **Free**.
 Al crearse, en *Connections* copia **Hostname** (interno), **Port**, **Database**, **Username** y **Password**.
